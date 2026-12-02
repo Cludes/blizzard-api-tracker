@@ -1,7 +1,25 @@
 {
-  "lastChecked": "2026-12-01T01:40:54.536Z",
-  "latestBuild": "12.1.5.70961",
+  "lastChecked": "2026-12-02T01:55:17.264Z",
+  "latestBuild": "12.1.7.71238",
   "builds": [
+    {
+      "product": "wow",
+      "version": "12.1.7.71238",
+      "created_at": "2026-12-01 22:40:02",
+      "build_config": "c544b0d0125d6370eab346a3b0af4d06",
+      "product_config": "53020d32e1a25648c8e1eafd5771935f",
+      "cdn_config": "b85eba039eae898d6aa4ab6199e87db8",
+      "is_bgdl": false
+    },
+    {
+      "product": "wow",
+      "version": "12.1.7.71138",
+      "created_at": "2026-12-01 02:20:02",
+      "build_config": "26049e5a01e8a904e59a48720fb2c065",
+      "product_config": "53020d32e1a25648c8e1eafd5771935f",
+      "cdn_config": "3c3def2b9b626e766a04acde614eb5f4",
+      "is_bgdl": false
+    },
     {
       "product": "wow",
       "version": "12.1.5.70961",
@@ -162,24 +180,6 @@
       "build_config": "f5e9c4b067c202305fdb932fc0fb2182",
       "product_config": "53020d32e1a25648c8e1eafd5771935f",
       "cdn_config": "e1e3bdf5fe4641505c1c543dab40b458",
-      "is_bgdl": false
-    },
-    {
-      "product": "wow",
-      "version": "12.1.0.69465",
-      "created_at": "2026-08-24 18:59:02",
-      "build_config": "f603957530b9ffb32f28f7151dc2eb60",
-      "product_config": "53020d32e1a25648c8e1eafd5771935f",
-      "cdn_config": "7baad70b11959149f23e2a1f8fba1d9e",
-      "is_bgdl": false
-    },
-    {
-      "product": "wow",
-      "version": "12.1.0.69404",
-      "created_at": "2026-08-20 19:18:02",
-      "build_config": "cfacf8406f26370199753c06462477ff",
-      "product_config": "53020d32e1a25648c8e1eafd5771935f",
-      "cdn_config": "bcb4e3ada71eeca015d6d77532b266f4",
       "is_bgdl": false
     }
   ],
