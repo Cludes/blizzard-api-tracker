@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "978ef21c3a9f4427064bea2bc5175aba034518b6",
+    "sha": "7e9910727304619bf239e9ef67f8099200880a78",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,49 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-02T01:55:02.994Z",
+  "lastChecked": "2026-12-03T06:50:49.354Z",
   "changes": [
+    {
+      "sha": "7e9910727304619bf239e9ef67f8099200880a78",
+      "date": "2026-12-02T23:16:13Z",
+      "message": "12.1.7 (71263)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/7e9910727304619bf239e9ef67f8099200880a78",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "Interface/AddOns/Blizzard_Professions/Blizzard_ProfessionsCrafting.lua",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -665,7 +665,8 @@ function ProfessionsCraftingPageMixin:ValidateCraftRequirements(currentRecipeInf\n \t\treturn FailValidationReason.DependentReagentMissing;\n \tend\n \n-\tif not hasNoReagentCost and countMax <= 0 then\n+\tlocal isRuneforging = C_TradeSkillUI.IsRuneforging();\n+\tif not isRuneforging and not hasNoReagentCost and countMax <= 0 then\n \t\treturn FailValidationReason.InsufficientReagents;\n \tend\n \t\n@@ -721,6 +722,7 @@ function ProfessionsCraftingPageMixin:ValidateControls(skipConstrainCount)\n \t\tlocal hasNoReagentCost = C_TradeSkillUI.HasNoReagentCost(currentRecipeInfo.recipeID);\n \n \t\tlocal canCreateMultiple = currentRecipeInfo.canCreateMultiple and \n+\t\t\tnot isRuneforging and\n \t\t\tnot hasNoReagentCost and\n \t\t\tnot transaction:HasRecraftAllocation() and\n \t\t\t(not isEnchant or DoesEnchantTargetSupportStacks(transaction));"
+        },
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71240\n+12.1.7.71263"
+        }
+      ]
+    },
+    {
+      "sha": "b742986394310dcfa430a38362b9a36bd3b30d4e",
+      "date": "2026-12-02T03:46:10Z",
+      "message": "12.1.7 (71240)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/b742986394310dcfa430a38362b9a36bd3b30d4e",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71238\n+12.1.7.71240"
+        }
+      ]
+    },
     {
       "sha": "978ef21c3a9f4427064bea2bc5175aba034518b6",
       "date": "2026-12-01T22:46:15Z",
@@ -12917,47 +12958,6 @@
           "additions": 3,
           "deletions": 3,
           "patch": "@@ -3112,10 +3112,10 @@ do\n     local cdInfo = C_Spell.GetSpellCooldown(id)\n     local chargesInfo = C_Spell.GetSpellCharges(id)\n \n-    if cdInfo and cdInfo.isActive then\n-      return C_Spell.GetSpellCooldownDuration(id)\n-    elseif chargesInfo and chargesInfo.isActive then\n+    if chargesInfo and chargesInfo.isActive then\n       return C_Spell.GetSpellChargeDuration(id)\n+    elseif cdInfo and cdInfo.isActive then\n+      return C_Spell.GetSpellCooldownDuration(id)\n     else\n       return cdInfo and C_Spell.GetSpellCooldownDuration(id) or C_Spell.GetSpellChargeDuration(id)\n     end"
-        }
-      ]
-    },
-    {
-      "sha": "74410094d8ba94085cbf59ac66897eb4beeb5a5d",
-      "date": "2026-05-10T15:35:50Z",
-      "message": "utilize new noGCD param in cooldowns api",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/74410094d8ba94085cbf59ac66897eb4beeb5a5d",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/GenericTrigger.lua",
-          "status": "modified",
-          "additions": 16,
-          "deletions": 1,
-          "patch": "@@ -3121,8 +3121,23 @@ do\n     end\n   end\n \n+  -- for cooldown progress display without the gcd e.g. in overlays\n+  ---@type fun(id): durationObject:userdata\n+  function M33kAuras.GetSpellCooldownDurationNoGCD(id)\n+    local cdInfo = C_Spell.GetSpellCooldown(id)\n+    local chargesInfo = C_Spell.GetSpellCharges(id)\n+\n+    if cdInfo and cdInfo.isActive then\n+      return C_Spell.GetSpellCooldownDuration(id, true)\n+    elseif chargesInfo and chargesInfo.isActive then\n+      return C_Spell.GetSpellChargeDuration(id, true)\n+    else\n+      return cdInfo and C_Spell.GetSpellCooldownDuration(id, true) or C_Spell.GetSpellChargeDuration(id, true)\n+    end\n+  end\n+\n   function M33kAuras.IsSpellReadyFromDuration(id)\n-    local durationObj = C_Spell.GetSpellCooldownDuration(id)\n+    local durationObj = C_Spell.GetSpellCooldownDuration(id, true)\n     if not durationObj then\n       return nil\n     end"
-        },
-        {
-          "filename": "M33kAuras/Prototypes.lua",
-          "status": "modified",
-          "additions": 2,
-          "deletions": 1,
-          "patch": "@@ -4257,6 +4257,7 @@ Private.event_prototypes = {\n           stacks = maxCharges and maxCharges ~= 1 and charges or (spellCount and spellCount > 0 and spellCount) or nil;\n         end\n         local durationObject = M33kAuras.GetSpellCooldownDuration(effectiveSpellId)\n+        local durationObjectNoGCD = M33kAuras.GetSpellCooldownDurationNoGCD(effectiveSpellId)\n         local isReady = M33kAuras.IsSpellReady(effectiveSpellId)\n         if showlossofcontrol and startTime and duration then\n           local locStart, locDuration = M33kAuras.GetSpellLossOfControlCooldown(spellname);\n@@ -4316,7 +4317,7 @@ Private.event_prototypes = {\n             state.modRate = modRate;\n             state.changed = true;\n           end\n-          state.durationObject = durationObject;\n+          state.durationObject = showgcd and durationObject or durationObjectNoGCD;\n           if isSecret then\n             state.changed = true;\n             state.progressType = 'durationObject';"
-        }
-      ]
-    },
-    {
-      "sha": "228c2bbf6c11919491eaa6a47049c9829453a81a",
-      "date": "2026-05-05T19:19:38Z",
-      "message": "add UNIT_SPEC_CHANGED event",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/228c2bbf6c11919491eaa6a47049c9829453a81a",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/GenericTrigger.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 0,
-          "patch": "@@ -4302,6 +4302,7 @@ end\n if M33kAuras.IsCataOrMistsOrRetail() then\n   Private.LibSpecWrapper.Register(function(unit)\n     Private.ScanEvents(\"UNIT_SPEC_CHANGED_\" .. unit, unit)\n+    M33kAuras.ScanEvents(\"UNIT_SPEC_CHANGED\", unit)\n   end)\n end\n "
         }
       ]
     }
