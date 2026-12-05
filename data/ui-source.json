@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "7e9910727304619bf239e9ef67f8099200880a78",
+    "sha": "440c243e015489ff216f2f57a92530ee10643c2d",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,81 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-04T20:37:40.021Z",
+  "lastChecked": "2026-12-05T07:12:54.798Z",
   "changes": [
+    {
+      "sha": "440c243e015489ff216f2f57a92530ee10643c2d",
+      "date": "2026-12-05T02:46:17Z",
+      "message": "12.1.7 (71319)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/440c243e015489ff216f2f57a92530ee10643c2d",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "Interface/AddOns/Blizzard_APIDocumentationGenerated/Blizzard_APIDocumentationGenerated.toc",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -641,6 +641,7 @@ UnitAuraConstantsDocumentation.lua\n UnitAuraSharedDocumentation.lua\n UnitConstantsDocumentation.lua\n UnitHealPredictionCalculatorSharedDocumentation.lua\n+UnitPredicatesDocumentation.lua\n UnitSexConstantsDocumentation.lua\n UnitSharedDocumentation.lua\n ValidateNameConstantsDocumentation.lua"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_APIDocumentationGenerated/CatalogShopConstantsDocumentation.lua",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -90,6 +90,7 @@ local CatalogShopConstants =\n \t\t\t\t{ Name = \"PRODUCT_TYPE_PET\", Type = \"string\", Value = \"Pet\" },\n \t\t\t\t{ Name = \"PRODUCT_TYPE_TOY\", Type = \"string\", Value = \"Toy\" },\n \t\t\t\t{ Name = \"PRODUCT_TYPE_DECOR\", Type = \"string\", Value = \"Decor\" },\n+\t\t\t\t{ Name = \"PRODUCT_TYPE_SERVICES\", Type = \"string\", Value = \"Services\" },\n \t\t\t\t{ Name = \"NUMBER_OF_LICENSES_ON_TRACKING_PRODUCT\", Type = \"number\", Value = 1 },\n \t\t\t},\n \t\t},"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_APIDocumentationGenerated/InGameNavigationDocumentation.lua",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -10,6 +10,7 @@ local InGameNavigation =\n \t\t{\n \t\t\tName = \"GetDistance\",\n \t\t\tType = \"Function\",\n+\t\t\tRequiresPlayerPositionAccess = true,\n \n \t\t\tReturns =\n \t\t\t{"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitPredicatesDocumentation.lua",
+          "status": "added",
+          "additions": 18,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,18 @@\n+local UnitPredicates =\n+{\n+\tTables =\n+\t{\n+\t},\n+\n+\tPredicates =\n+\t{\n+\t\t{\n+\t\t\tName = \"RequiresPlayerPositionAccess\",\n+\t\t\tType = \"Precondition\",\n+\t\t\tFailureMode = \"ReturnNothing\",\n+\t\t\tDocumentation = { \"Guarded APIs return no values if access to the player's position on the current map is restricted.\" },\n+\t\t},\n+\t},\n+};\n+\n+APIDocumentation:AddDocumentationTable(UnitPredicates);\n\\ No newline at end of file"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_EditMode/Shared/EditModeSystemTemplates.lua",
+          "status": "modified",
+          "additions": 14,
+          "deletions": 0,
+          "patch": "@@ -3881,6 +3881,20 @@ end\n \n EditModeLossOfControlSystemMixin = {};\n \n+function EditModeLossOfControlSystemMixin:ApplySystemAnchor()\n+\t-- WOW12-138447 - This is necessary because some account data erroneously saved anchors pointing to PersonalGrowingResourceDisplay.\n+\tlocal anchorInfo = self.systemInfo.anchorInfo;\n+\tlocal anchorInfo2 = self.systemInfo.anchorInfo2;\n+\tlocal wowHackAnchor = \"PersonalGrowingResourceDisplay\";\n+\tif not C_GameRules.IsWoWHack() and (anchorInfo.relativeTo == wowHackAnchor or (anchorInfo2 and anchorInfo2.relativeTo == wowHackAnchor)) then\n+\t\tself:ResetToDefaultPosition();\n+\t\treturn;\n+\tend\n+\t-- end WOW12-138447\n+\n+\tEditModeSystemMixin.ApplySystemAnchor(self);\n+end\n+\n function EditModeLossOfControlSystemMixin:OnEditModeExit()\n \tEditModeSystemMixin.OnEditModeExit(self);\n "
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_QuestNavigation/SuperTrackedFrame.lua",
+          "status": "modified",
+          "additions": 9,
+          "deletions": 5,
+          "patch": "@@ -198,15 +198,19 @@ local function GetDistanceString(distance)\n end\n \n function SuperTrackedFrameMixin:UpdateDistanceText()\n+\tlocal distance;\n \tif not self.isClamped then\n-\t\tlocal distance = Round(C_Navigation.GetDistance());\n-\t\tif self.distance ~= distance then\n-\t\t\tself.DistanceText:SetText(IN_GAME_NAVIGATION_RANGE:format(GetDistanceString(distance)));\n-\t\t\tself.distance = distance;\n+\t\tdistance = C_Navigation.GetDistance();\n+\t\tif distance then\n+\t\t\tdistance = Round(distance);\n+\t\t\tif self.distance ~= distance then\n+\t\t\t\tself.DistanceText:SetText(IN_GAME_NAVIGATION_RANGE:format(GetDistanceString(distance)));\n+\t\t\tend\n \t\tend\n+\t\tself.distance = distance;\n \tend\n \n-\tself.DistanceText:SetShown(not self.isClamped);\n+\tself.DistanceText:SetShown(distance and not self.isClamped);\n end\n \n function SuperTrackedFrameMixin:UpdateIconSize()"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_StableUI/Standard/Blizzard_StableUI.lua",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 4,
+          "patch": "@@ -621,9 +621,10 @@ function StableActivePetButtonTemplateMixin:SetPet(petData)\n \tend\n end\n \n-function StableActivePetButtonTemplateMixin:IsEnabled()\n-\tif self.BeastMasterSecondaryPetButton and IsExtraPetButtonEnabled() then\n-\t\treturn true;\n+-- Whether this button's slot exists at all in the current game mode (not to be confused with the frame's enabled state)\n+function StableActivePetButtonTemplateMixin:IsSlotSupported()\n+\tif self.beastMasterPetButton then\n+\t\treturn IsExtraPetButtonEnabled();\n \tend\n \n \treturn self:GetID() <= Constants.PetConsts.MAX_SUMMONABLE_HUNTER_PETS;\n@@ -634,7 +635,7 @@ function StableActivePetButtonTemplateMixin:Reset()\n end\n \n function StableActivePetButtonTemplateMixin:OnLoad()\n-\tif not self:IsEnabled() then\n+\tif not self:IsSlotSupported() then\n \t\tself:Hide();\n \t\treturn;\n \tend"
+        },
+        {
+          "filename": "Interface/ui-code-list.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -615,6 +615,7 @@ Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitConstantsDocumentation.l\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitDocumentation.lua\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitHealPredictionCalculatorAPIDocumentation.lua\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitHealPredictionCalculatorSharedDocumentation.lua\n+Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitPredicatesDocumentation.lua\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitRoleDocumentation.lua\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitSexConstantsDocumentation.lua\n Interface\\AddOns\\Blizzard_APIDocumentationGenerated\\UnitSharedDocumentation.lua"
+        },
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71263\n+12.1.7.71319"
+        }
+      ]
+    },
     {
       "sha": "7e9910727304619bf239e9ef67f8099200880a78",
       "date": "2026-12-02T23:16:13Z",
@@ -12941,23 +13014,6 @@
           "additions": 1,
           "deletions": 1,
           "patch": "@@ -202,7 +202,7 @@ function Private.ExecEnv.UnitIsUnit(unit1, unit2)\n end\n \n function Private.ExecEnv.UnitName(unit)\n-  if hasanysecretvalues(unit) or not unit then\n+  if not unit then\n     return nil\n   end\n   return UnitName(unit)"
-        }
-      ]
-    },
-    {
-      "sha": "9b66fc9bbe032f6d45692d45872a4eed5e5755f1",
-      "date": "2026-05-10T16:39:18Z",
-      "message": "make sure to show proper charge duration when spell is on gcd",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/9b66fc9bbe032f6d45692d45872a4eed5e5755f1",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/GenericTrigger.lua",
-          "status": "modified",
-          "additions": 3,
-          "deletions": 3,
-          "patch": "@@ -3112,10 +3112,10 @@ do\n     local cdInfo = C_Spell.GetSpellCooldown(id)\n     local chargesInfo = C_Spell.GetSpellCharges(id)\n \n-    if cdInfo and cdInfo.isActive then\n-      return C_Spell.GetSpellCooldownDuration(id)\n-    elseif chargesInfo and chargesInfo.isActive then\n+    if chargesInfo and chargesInfo.isActive then\n       return C_Spell.GetSpellChargeDuration(id)\n+    elseif cdInfo and cdInfo.isActive then\n+      return C_Spell.GetSpellCooldownDuration(id)\n     else\n       return cdInfo and C_Spell.GetSpellCooldownDuration(id) or C_Spell.GetSpellChargeDuration(id)\n     end"
         }
       ]
     }
