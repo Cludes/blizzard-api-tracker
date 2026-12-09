@@ -1,46 +1,46 @@
 {
-  "lastChecked": "2026-12-05T07:13:12.526Z",
-  "lastBuild": "12.1.7.71319",
+  "lastChecked": "2026-12-09T03:38:13.218Z",
+  "lastBuild": "12.1.7.71368",
   "tables": {
     "SpellMisc": {
-      "lastChecked": "2026-12-05T07:13:10.534Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:10.660Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellAuraOptions": {
-      "lastChecked": "2026-12-05T07:13:10.720Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:11.416Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellEffect": {
-      "lastChecked": "2026-12-05T07:13:10.887Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:11.605Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellName": {
-      "lastChecked": "2026-12-05T07:13:11.521Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:11.807Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellCooldowns": {
-      "lastChecked": "2026-12-05T07:13:11.674Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:12.011Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellInterrupts": {
-      "lastChecked": "2026-12-05T07:13:11.848Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:12.217Z",
+      "latestBuild": "12.1.7.71368"
     },
     "SpellCategories": {
-      "lastChecked": "2026-12-05T07:13:12.012Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:12.442Z",
+      "latestBuild": "12.1.7.71368"
     },
     "ChrSpecialization": {
-      "lastChecked": "2026-12-05T07:13:12.178Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:12.822Z",
+      "latestBuild": "12.1.7.71368"
     },
     "Difficulty": {
-      "lastChecked": "2026-12-05T07:13:12.331Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:13.012Z",
+      "latestBuild": "12.1.7.71368"
     },
     "Map": {
-      "lastChecked": "2026-12-05T07:13:12.526Z",
-      "latestBuild": "12.1.7.71319"
+      "lastChecked": "2026-12-09T03:38:13.218Z",
+      "latestBuild": "12.1.7.71368"
     }
   },
   "changes": []
