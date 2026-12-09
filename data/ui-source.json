@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "440c243e015489ff216f2f57a92530ee10643c2d",
+    "sha": "b18f66778c663357622c38cc9b2c13e3b17bd6cb",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,42 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-09T03:37:52.169Z",
+  "lastChecked": "2026-12-09T20:28:25.692Z",
   "changes": [
+    {
+      "sha": "b18f66778c663357622c38cc9b2c13e3b17bd6cb",
+      "date": "2026-12-09T16:31:32Z",
+      "message": "12.1.7 (71319)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/b18f66778c663357622c38cc9b2c13e3b17bd6cb",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71368\n+12.1.7.71319"
+        }
+      ]
+    },
+    {
+      "sha": "c6528f674dcc25b5fa914bc957059c89ee4e99de",
+      "date": "2026-12-09T15:31:12Z",
+      "message": "12.1.7 (71368)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/c6528f674dcc25b5fa914bc957059c89ee4e99de",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71319\n+12.1.7.71368"
+        }
+      ]
+    },
     {
       "sha": "440c243e015489ff216f2f57a92530ee10643c2d",
       "date": "2026-12-05T02:46:17Z",
@@ -12966,54 +13000,6 @@
           "additions": 1,
           "deletions": 6,
           "patch": "@@ -6582,12 +6582,7 @@ function Private.ExecEnv.ParseBossModCheck(input)\n   local matcher = {\n     encounterIds = {},\n     Check = function(self)\n-      for encounterId in pairs(self.encounterIds) do\n-        if M33kAuras.IsBossModEnabled(encounterId) then\n-          return true\n-        end\n-      end\n-      return false\n+      return M33kAuras.IsBossModEnabled(self.encounterIds)\n     end,\n     AddEncounterId = function(self, encounterId)\n       local id = tonumber(strtrim(encounterId))"
-        }
-      ]
-    },
-    {
-      "sha": "86acc83681b10b3610e8a63c9ecf4ba118cc34c6",
-      "date": "2026-05-10T19:11:35Z",
-      "message": "load option by bw bossmod enabled",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/86acc83681b10b3610e8a63c9ecf4ba118cc34c6",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/BossMods.lua",
-          "status": "modified",
-          "additions": 20,
-          "deletions": 1,
-          "patch": "@@ -1898,4 +1898,23 @@ Private.event_prototypes[\"Boss Mod Timer\"] = {\n }\n Private.category_event_prototype.addons[\"Boss Mod Timer\"] = L[\"Boss Mod Timer\"]\n \n-\n+function M33kAuras.IsBossModEnabled(encounterID) end\n+\n+if (BigWigsLoader) then\n+  local enabledMods = {}\n+  BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_OnBossEnable\", function(_, module)\n+    if module.engageId then\n+      enabledMods[module.engageId] = true\n+      Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n+    end\n+  end)\n+  BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_OnBossDisable\", function(_, module)\n+    if module.engageId then\n+      enabledMods[module.engageId] = nil\n+      Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n+    end\n+  end)\n+  function M33kAuras.IsBossModEnabled(encounterID)\n+    return enabledMods[encounterID] == true\n+  end\n+end"
-        },
-        {
-          "filename": "M33kAuras/M33kAuras.lua",
-          "status": "modified",
-          "additions": 51,
-          "deletions": 16,
-          "patch": "@@ -1791,22 +1791,23 @@ local function scanForLoadsImpl(toCheck, event, arg1, ...)\n     if (data and not data.controlledChildren) then\n       local loadFunc = loadFuncs[id];\n       local loadOpt = loadFuncsForOptions[id];\n-      if M33kAuras.IsClassicEra() then\n-        shouldBeLoaded = loadFunc and loadFunc(\"ScanForLoads_Auras\", inCombat, alive, inEncounter, vehicle, mounted, hardcore, runeEngraving, class, player, realm, guild, race, faction, playerLevel, raidRole, group, groupSize, raidMemberType, zone, zoneId, zonegroupId, instanceId, minimapText, encounter_id, size)\n-        couldBeLoaded =  loadOpt and loadOpt(\"ScanForLoads_Auras\",   inCombat, alive, inEncounter, vehicle, mounted, hardcore, runeEngraving, class, player, realm, guild, race, faction, playerLevel, raidRole, group, groupSize, raidMemberType, zone, zoneId, zonegroupId, instanceId, minimapText, encounter_id, size)\n-      elseif M33kAuras.IsWrathClassic() then\n-        shouldBeLoaded = loadFunc and loadFunc(\"ScanForLoads_Auras\", inCombat, alive, inEncounter, pvp, vehicle, vehicleUi, mounted, class, player, realm, guild, race, faction, playerLevel, role, raidRole, group, groupSize, raidMemberType, zone, zoneId, zonegroupId, instanceId, minimapText, encounter_id, size, difficulty, difficultyIndex)\n-        couldBeLoaded =  loadOpt and loadOpt(\"ScanForLoads_Auras\",   inCombat, alive, inEncounter, pvp, vehicle, vehicleUi, mounted, class, player, realm, guild, race, faction, playerLevel, role, raidRole, group, groupSize, raidMemberType, zone, zoneId, zonegroupId, instanceId, minimapText, encounter_id, size, difficulty, difficultyIndex)\n-      elseif M33kAuras.IsCataClassic() then\n-        shouldBeLoaded = loadFunc and loadFunc(\"ScanForLoads_Auras\", inCombat, alive, inEncounter, vehicle, vehicleUi, mounted, class, specId, player, realm, guild, race, faction, playerLevel, role, position, raidRole, group, groupSize, raidMemberType, zone, zoneId, zonegroupId, instanceId, minimapText, encounter_id, size, diffi"
-        },
-        {
-          "filename": "M33kAuras/Prototypes.lua",
-          "status": "modified",
-          "additions": 11,
-          "deletions": 0,
-          "patch": "@@ -2077,6 +2077,17 @@ Private.load_prototype = {\n       events = {\"ENCOUNTER_START\", \"ENCOUNTER_END\"},\n       optional = true,\n     },\n+    {\n+      name = \"enabledBossModID\",\n+      display = L[\"Enabled BossMod ID(BW Only)\"],\n+      type = \"string\",\n+      multiline = true,\n+      desc = Private.get_encounters_list,\n+      preamble = \"local bossModChecker = Private.ExecEnv.ParseBossModCheck(%q)\",\n+      test = \"bossModChecker:Check()\",\n+      events = {\"WA_BOSSMOD_ENABLED_STATE_CHANGED\"},\n+      optional = true,\n+    },\n     {\n       name = \"size\",\n       display = L[\"Instance Size Type\"],"
-        }
-      ]
-    },
-    {
-      "sha": "4087a51cb4c1e8d8e277ecb05b91178096d93e87",
-      "date": "2026-05-10T17:58:24Z",
-      "message": "allow secret units in UnitName",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/4087a51cb4c1e8d8e277ecb05b91178096d93e87",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/Compatibility.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1,
-          "patch": "@@ -202,7 +202,7 @@ function Private.ExecEnv.UnitIsUnit(unit1, unit2)\n end\n \n function Private.ExecEnv.UnitName(unit)\n-  if hasanysecretvalues(unit) or not unit then\n+  if not unit then\n     return nil\n   end\n   return UnitName(unit)"
         }
       ]
     }
