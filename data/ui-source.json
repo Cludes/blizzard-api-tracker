@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "b18f66778c663357622c38cc9b2c13e3b17bd6cb",
+    "sha": "80b603e11a77e36327fa890584004bc3eb3a6f6c",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,25 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-09T20:28:25.692Z",
+  "lastChecked": "2026-12-10T14:04:27.901Z",
   "changes": [
+    {
+      "sha": "80b603e11a77e36327fa890584004bc3eb3a6f6c",
+      "date": "2026-12-10T03:16:13Z",
+      "message": "12.1.7 (71401)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/80b603e11a77e36327fa890584004bc3eb3a6f6c",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71319\n+12.1.7.71401"
+        }
+      ]
+    },
     {
       "sha": "b18f66778c663357622c38cc9b2c13e3b17bd6cb",
       "date": "2026-12-09T16:31:32Z",
@@ -12976,30 +12993,6 @@
           "additions": 1,
           "deletions": 1,
           "patch": "@@ -4,7 +4,7 @@ local AddonName = ...\n ---@class Private\n local Private = select(2, ...)\n \n-local LCG = LibStub(\"LibCustomGlow-1.0\")\n+local LCG = LibStub(\"LibCustomGlow-1.0-m33kauras\")\n \n local MSQ = LibStub(\"Masque\", true)\n local L = M33kAuras.L"
-        }
-      ]
-    },
-    {
-      "sha": "56da0ef61feece38b070acfdb181b7427faf025a",
-      "date": "2026-05-10T19:28:20Z",
-      "message": "tweak boss mod load option",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/56da0ef61feece38b070acfdb181b7427faf025a",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/BossMods.lua",
-          "status": "modified",
-          "additions": 15,
-          "deletions": 6,
-          "patch": "@@ -1898,23 +1898,32 @@ Private.event_prototypes[\"Boss Mod Timer\"] = {\n }\n Private.category_event_prototype.addons[\"Boss Mod Timer\"] = L[\"Boss Mod Timer\"]\n \n-function M33kAuras.IsBossModEnabled(encounterID) end\n+function M33kAuras.IsBossModEnabled(encounterIDs) end\n \n if (BigWigsLoader) then\n-  local enabledMods = {}\n   BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_OnBossEnable\", function(_, module)\n     if module.engageId then\n-      enabledMods[module.engageId] = true\n       Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n     end\n   end)\n   BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_OnBossDisable\", function(_, module)\n     if module.engageId then\n-      enabledMods[module.engageId] = nil\n       Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n     end\n   end)\n-  function M33kAuras.IsBossModEnabled(encounterID)\n-    return enabledMods[encounterID] == true\n+  BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_CoreEnabled\", function()\n+    Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n+  end)\n+  BigWigsLoader.RegisterMessage(M33kAuras, \"BigWigs_CoreDisabled\", function()\n+    Private.callbacks:Fire(\"WA_BOSSMOD_ENABLED_STATE_CHANGED\")\n+  end)\n+  function M33kAuras.IsBossModEnabled(encounterIDs)\n+    if BigWigs and BigWigs:IsEnabled() then\n+      for modName, mod in BigWigs:IterateBossModules() do\n+        if mod:IsEnabled() and mod.engageId and encounterIDs[mod.engageId] then\n+          return true\n+        end\n+      end\n+    end\n   end\n end"
-        },
-        {
-          "filename": "M33kAuras/M33kAuras.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 6,
-          "patch": "@@ -6582,12 +6582,7 @@ function Private.ExecEnv.ParseBossModCheck(input)\n   local matcher = {\n     encounterIds = {},\n     Check = function(self)\n-      for encounterId in pairs(self.encounterIds) do\n-        if M33kAuras.IsBossModEnabled(encounterId) then\n-          return true\n-        end\n-      end\n-      return false\n+      return M33kAuras.IsBossModEnabled(self.encounterIds)\n     end,\n     AddEncounterId = function(self, encounterId)\n       local id = tonumber(strtrim(encounterId))"
         }
       ]
     }
