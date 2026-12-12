@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "80b603e11a77e36327fa890584004bc3eb3a6f6c",
+    "sha": "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,46 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-11T09:05:12.327Z",
+  "lastChecked": "2026-12-12T05:40:02.626Z",
   "changes": [
+    {
+      "sha": "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32",
+      "date": "2026-12-12T01:01:14Z",
+      "message": "12.1.7 (71423)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "Interface/AddOns/Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 0,
+          "patch": "@@ -274,3 +274,8 @@ end\n function ItemButtonMixin:GetItemButtonIconTexture()\n \treturn GetItemButtonIconTexture(self);\n end\n+\n+function ItemButtonMixin:IsExtended()\n+\t-- Base implementation to indicate if this item button is unlocked by attaching an authenticator to the account.\n+\treturn false;\n+end"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_SettingsDefinitions_Shared/Languages.lua",
+          "status": "modified",
+          "additions": 32,
+          "deletions": 10,
+          "patch": "@@ -43,17 +43,18 @@ SettingsLanguageDropdownMixin = {};\n \n function SettingsLanguageDropdownMixin:OnLoad()\n \tWowStyle2DropdownMixin.OnLoad(self);\n-\t\n+\n \tself:SetDisplacedRegions(2, -1, self.Language);\n \n-\tself:SetSelectionText(function(selections)\n-\t\tlocal selection = selections[1];\n+\tself.languageSelectionFunc = function(selections)\n+\t\tlocal selection = selections and selections[1];\n \t\tif selection then\n \t\t\tlocal localeTbl = selection.data;\n \t\t\tSetupLanguageAtlas(self.Language, localeTbl);\n \t\tend\n \t\treturn nil;\n-\tend);\n+\tend;\n+\tself:SetSelectionText(self.languageSelectionFunc);\n \n \t-- See CreateDropdownButton below.\n \tself.Text:Hide();\n@@ -65,13 +66,13 @@ local function SetupDropdown(dropdown, setting, options, width, initTooltip)\n \t\t\tlocal function IsSelected(optionData)\n \t\t\t\treturn setting:GetValue() == optionData.value;\n \t\t\tend\n-\t\t\t\n+\n \t\t\tlocal function SetSelected(optionData)\n \t\t\t\treturn setting:SetValue(optionData.value);\n \t\t\tend\n \n \t\t\tlocal optionDescription = Settings.CreateDropdownButton(rootDescription, localeTbl, IsSelected, SetSelected);\n-\t\t\t\n+\n \t\t\t-- Language dropdown requires all the initialization from Settings.CreateDropdownButton,\n \t\t\t-- except it needs to display it's selected value as a texture, not text.\n \t\t\toptionDescription:AddInitializer(function(button, description, menu)\n@@ -90,7 +91,7 @@ local function SetupDropdown(dropdown, setting, options, width, initTooltip)\n end\n \n -- SettingsDropdownControlTemplate inherited in XML.\n-local BaseLanguageDropdownControlMixin = {}; \n+local BaseLanguageDropdownControlMixin = {};\n \n function BaseLanguageDropdownControlMixin:Init(initializer)\n \tSettingsDropdownControlMixin.Init(self, initializer);\n@@ -109,6 +110,27 @@ function BaseLanguageDropdownControlMixin:SetupDropdownMenu(button, setting, opt\n \tself.forceSteppersHidden = true;\n end\n \n+-- InitDropdown and SETTINGS_HEADER_TEXT_UPDATE reset the selection text to getSelectionTextFunc (nil here), dropping the atlas callback.\n+function BaseLanguageDropdownCo"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 5,
+          "patch": "@@ -1000,6 +1000,11 @@ do\n \tend\n \n \tlocal function SortItems(item1, item2)\n+\t\tlocal extended1, extended2 = item1:IsExtended(), item2:IsExtended();\n+\t\tif extended1 ~= extended2 then\n+\t\t\treturn extended2; -- extended slots should come after non-extended slots\n+\t\tend\n+\n \t\tlocal bag1, bag2 = GetSortBagID(item1), GetSortBagID(item2);\n \t\tif bag1 ~= bag2 then\n \t\t\treturn bag1 > bag2;\n@@ -2736,15 +2741,10 @@ end\n \n do\n \tlocal function FindTargetExtendedItemButton(container)\n-\t\tlocal isCombined = ContainerFrameSettingsManager:IsUsingCombinedBags();\n \t\tlocal lastExtendedItemButton;\n \t\tfor i, itemButton in container:EnumerateValidItems() do\n \t\t\tif itemButton:IsExtended() then\n \t\t\t\tlastExtendedItemButton = itemButton;\n-\n-\t\t\t\tif isCombined then\n-\t\t\t\t\treturn lastExtendedItemButton;\n-\t\t\t\tend\n \t\t\tend\n \t\tend\n "
+        },
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71401\n+12.1.7.71423"
+        }
+      ]
+    },
     {
       "sha": "80b603e11a77e36327fa890584004bc3eb3a6f6c",
       "date": "2026-12-10T03:16:13Z",
@@ -12906,93 +12944,6 @@
           "additions": 3,
           "deletions": 0,
           "patch": "@@ -230,6 +230,9 @@ function Private.Animate(namespace, uid, type, anim, region, inverse, onFinished\n       end\n       anim.alpha = anim.alpha or 0;\n       startAlpha = region:GetAlpha();\n+      if issecretvalue(startAlpha) then\n+        startAlpha = 1\n+      end\n       anim.scalex = anim.scalex or 1;\n       anim.scaley = anim.scaley or 1;\n       startWidth, startHeight = region:GetWidth(), region:GetHeight();"
-        }
-      ]
-    },
-    {
-      "sha": "aa27feb3544ac2b58bfe1ede83012e45c3e20ac3",
-      "date": "2026-05-13T17:14:10Z",
-      "message": "hard embed custom LCG",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/aa27feb3544ac2b58bfe1ede83012e45c3e20ac3",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": ".gitignore",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 0,
-          "patch": "@@ -4,6 +4,7 @@ M33kAuras_Options.lua\n M33kAuras_Templates.lua\n M33kAuras/Libs/*\n !M33kAuras/Libs/LibGetFrame-1.0\n+!M33kAuras/Libs/LibCustomGlow-1.0\n M33kAurasOptions/Libs/*\n format.bat\n **/desktop.ini"
-        },
-        {
-          "filename": ".pkgmeta",
-          "status": "modified",
-          "additions": 0,
-          "deletions": 1,
-          "patch": "@@ -13,7 +13,6 @@ externals:\n   M33kAuras/Libs/LibDeflate: https://github.com/SafeteeWoW/LibDeflate\n   M33kAuras/Libs/LibSpellRange-1.0: https://github.com/ascott18/LibSpellRange-1.0\n   M33kAuras/Libs/LibRangeCheck-3.0: https://github.com/WeakAuras/LibRangeCheck-3.0/\n-  M33kAuras/Libs/LibCustomGlow-1.0: https://github.com/Stanzilla/LibCustomGlow\n   M33kAuras/Libs/LibDBIcon-1.0: https://repos.curseforge.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0\n   M33kAuras/Libs/Archivist:\n     url: https://github.com/emptyrivers/Archivist"
-        },
-        {
-          "filename": "M33kAuras/AuraEnvironment.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1,
-          "patch": "@@ -165,7 +165,7 @@ M33kAuras.PadString = function(input, padMode, padLength)\n   return input\n end\n \n-local LCG = LibStub(\"LibCustomGlow-1.0\")\n+local LCG = LibStub(\"LibCustomGlow-1.0-m33kauras\")\n M33kAuras.ShowOverlayGlow = LCG.ButtonGlow_Start\n M33kAuras.HideOverlayGlow = LCG.ButtonGlow_Stop\n "
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/LICENSE",
-          "status": "added",
-          "additions": 21,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,21 @@\n+MIT License\n+\n+Copyright (c) 2022 Benjamin Staneck\n+\n+Permission is hereby granted, free of charge, to any person obtaining a copy\n+of this software and associated documentation files (the \"Software\"), to deal\n+in the Software without restriction, including without limitation the rights\n+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n+copies of the Software, and to permit persons to whom the Software is\n+furnished to do so, subject to the following conditions:\n+\n+The above copyright notice and this permission notice shall be included in all\n+copies or substantial portions of the Software.\n+\n+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+SOFTWARE."
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/LibCustomGlow-1.0.lua",
-          "status": "added",
-          "additions": 962,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,962 @@\n+--[[\n+This library contains work of Hendrick \"nevcairiel\" Leppkes\n+https://www.wowace.com/projects/libbuttonglow-1-0\n+]]\n+\n+-- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool\n+\n+local MAJOR_VERSION = \"LibCustomGlow-1.0-m33kauras\"\n+local MINOR_VERSION = 22\n+if not LibStub then error(MAJOR_VERSION .. \" requires LibStub.\") end\n+local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)\n+if not lib then return end\n+local Masque = LibStub(\"Masque\", true)\n+\n+local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE\n+local textureList = {\n+    empty = [[Interface\\AdventureMap\\BrokenIsles\\AM_29]],\n+    white = [[Interface\\BUTTONS\\WHITE8X8]],\n+    shine = [[Interface\\ItemSocketingFrame\\UI-ItemSockets]]\n+}\n+\n+local shineCoords = {0.3984375, 0.4453125, 0.40234375, 0.44921875}\n+if isRetail then\n+    textureList.shine = [[Interface\\Artifacts\\Artifacts]]\n+    shineCoords = {0.8115234375,0.9169921875,0.8798828125,0.9853515625}\n+end\n+\n+function lib.RegisterTextures(texture,id)\n+    textureList[id] = texture\n+end\n+\n+lib.glowList = {}\n+lib.startList = {}\n+lib.stopList = {}\n+\n+local GlowParent = UIParent\n+local GlowMaskPool = {\n+    createFunc = function(self)\n+        return self.parent:CreateMaskTexture()\n+    end,\n+    resetFunc = function(self, mask)\n+        mask:Hide()\n+        mask:ClearAllPoints()\n+    end,\n+    AddObject = function(self, object)\n+        local dummy = true\n+        self.activeObjects[object] = dummy\n+        self.activeObjectCount = self.activeObjectCount + 1\n+    end,\n+    ReclaimObject = function(self, object)\n+        tinsert(self.inactiveObjects, object)\n+        self.activeObjects[object] = nil\n+        self.activeObjectCount = self.activeObjectCount - 1\n+    end,\n+    Release = function(self, object)\n+        local active = self.activeObjects[object] ~= nil\n+        if active then\n+            self:resetFunc(object)\n+            self:ReclaimObject(object)\n+        end\n+        return ac"
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/LibCustomGlow-1.0.toc",
-          "status": "added",
-          "additions": 12,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,12 @@\n+## Interface: 110000, 110002\n+## Title: Lib: CustomGlow\n+## Notes: Creates custom glow functions\n+## Author: deezo\n+## X-Category: Library\n+## X-License: BSD\n+## Version: 9d44c4d\n+## OptionalDeps: Masque\n+\n+LibStub\\LibStub.lua\n+\n+LibCustomGlow-1.0.xml"
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/LibCustomGlow-1.0.xml",
-          "status": "added",
-          "additions": 4,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,4 @@\n+<Ui xmlns=\"http://www.blizzard.com/wow/ui/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.blizzard.com/wow/ui/\n+..\\FrameXML\\UI.xsd\">\n+  <Script file = \"LibCustomGlow-1.0.lua\"/>\n+</Ui>\n\\ No newline at end of file"
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/README.md",
-          "status": "added",
-          "additions": 65,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,65 @@\n+# LibCustomGlow\n+\n+If you want to use LCG in your addon, please make sure to add it and `Masque` to your `OptionalDependencies` array in your TOC file.\n+\n+Adds functions:\n+\n+## Pixel Glow\n+\n+- `PixelGlow_Start(frame[, color[, N[, frequency[, length[, th[, xOffset[, yOffset[, border[ ,key]]]]]]]])`\n+\n+Starts glow over target frame with set parameters:\n+\n+- `frame` - target frame to set glowing;\n+- `color` - {r,g,b,a}, color of lines and opacity, from 0 to 1. Default value is {0.95, 0.95, 0.32, 1};\n+- `N` - number of lines. Default value is 8;\n+- `frequency` - frequency, set to negative to inverse direction of rotation. Default value is 0.25;\n+- `length` - length of lines. Default value depends on region size and number of lines;\n+- `th` - thickness of lines. Default value is 2;\n+- `xOffset`,`yOffset` - offset of glow relative to region border;\n+- `border` - set to true to create border under lines;\n+- `key` - key of glow, allows for multiple glows on one frame;\n+\n+---\n+\n+- `PixelGlow_Stop(frame[, key])`\n+\n+Stops glow with set key over target frame\n+\n+## AutoCast Glow\n+\n+- `AutoCastGlow_Start(frame[, color[, N[, frequency[, scale[, xOffset[, yOffset[, key]]]]]]])`\n+\n+Starts glow over target frame with set parameters:\n+\n+- `frame` - target frame to set glowing;\n+- `color` - {r,g,b,a}, color of particles and opacity, from 0 to 1. Default value is {0.95, 0.95, 0.32, 1};\n+- `N` - number of particle groups. Each group contains 4 particles. Default value is 4;\n+- `frequency` - frequency, set to negative to inverse direction of rotation. Default value is 0.125;\n+- `scale` - scale of particles;\n+- `xOffset`,`yOffset` - offset of glow relative to region border;\n+- `key` - key of glow, allows for multiple glows on one frame;\n+\n+---\n+\n+- `AutoCastGlow_Stop(frame[, key])`\n+\n+Stops glow with set key over target frame\n+\n+## ButtonGlow\n+\n+Blizzard glow is based heavily on <https://www.wowace.com/projects/libbuttonglow-1-0>\n+\n+- `ButtonGlow_Start(frame[, color[, fre"
-        },
-        {
-          "filename": "M33kAuras/Libs/LibCustomGlow-1.0/cspell.json",
-          "status": "added",
-          "additions": 12,
-          "deletions": 0,
-          "patch": "@@ -0,0 +1,12 @@\n+{\n+    \"version\": \"0.2\",\n+    \"language\": \"en-US\",\n+    \"ignorePaths\": [\"LICENSE\"],\n+    \"words\": [\n+        \"Desaturated\",\n+        \"issecurevariable\",\n+        \"Leppkes\",\n+        \"luacheck\",\n+        \"tremove\"\n+    ]\n+}"
-        },
-        {
-          "filename": "M33kAuras/M33kAuras.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1,
-          "patch": "@@ -73,7 +73,7 @@ end\n \n local LDB = LibStub(\"LibDataBroker-1.1\")\n local LDBIcon = LibStub(\"LibDBIcon-1.0\")\n-local LCG = LibStub(\"LibCustomGlow-1.0\")\n+local LCG = LibStub(\"LibCustomGlow-1.0-m33kauras\")\n local LGF = LibStub(\"LibGetFrame-1.0\")\n \n local CustomNames = C_AddOns.IsAddOnLoaded(\"CustomNames\") and LibStub(\"CustomNames\") -- optional addon"
-        },
-        {
-          "filename": "M33kAuras/SubRegionTypes/Glow.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1,
-          "patch": "@@ -4,7 +4,7 @@ local AddonName = ...\n ---@class Private\n local Private = select(2, ...)\n \n-local LCG = LibStub(\"LibCustomGlow-1.0\")\n+local LCG = LibStub(\"LibCustomGlow-1.0-m33kauras\")\n \n local MSQ = LibStub(\"Masque\", true)\n local L = M33kAuras.L"
         }
       ]
     }
