@@ -1,7 +1,16 @@
 {
-  "lastChecked": "2026-12-15T09:56:06.690Z",
-  "latestBuild": "12.1.7.71423",
+  "lastChecked": "2026-12-16T05:49:07.923Z",
+  "latestBuild": "12.2.0.71509",
   "builds": [
+    {
+      "product": "wowxptr",
+      "version": "12.2.0.71509",
+      "created_at": "2026-12-15 22:31:03",
+      "build_config": "00472f71447f078dcd312d729b955c51",
+      "product_config": "c5983bded94d708c1958dde1fa6dbf22",
+      "cdn_config": "a5bee1bb8d8c1d424b443a4a22437d02",
+      "is_bgdl": false
+    },
     {
       "product": "wow",
       "version": "12.1.7.71423",
@@ -171,15 +180,6 @@
       "build_config": "eba6b26286c312f520205084f491166b",
       "product_config": "53020d32e1a25648c8e1eafd5771935f",
       "cdn_config": "014e7d95f4886872b1ffb61755752395",
-      "is_bgdl": false
-    },
-    {
-      "product": "wowxptr",
-      "version": "12.1.5.70340",
-      "created_at": "2026-10-12 17:58:15",
-      "build_config": "d29f3a7796f46ad29526f03d6ff4b82c",
-      "product_config": "c5983bded94d708c1958dde1fa6dbf22",
-      "cdn_config": "73bf6bd6feaa0ee14ca9f370bc95703f",
       "is_bgdl": false
     }
   ],
