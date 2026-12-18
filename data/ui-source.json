@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32",
+    "sha": "f5e304d258bb6a007385cfef58bee922beb4cd3c",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,102 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-17T21:56:11.225Z",
+  "lastChecked": "2026-12-18T04:55:01.820Z",
   "changes": [
+    {
+      "sha": "f5e304d258bb6a007385cfef58bee922beb4cd3c",
+      "date": "2026-12-18T01:01:11Z",
+      "message": "12.1.7 (71535)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/f5e304d258bb6a007385cfef58bee922beb4cd3c",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "Interface/AddOns/Blizzard_APIDocumentationGenerated/BattleNetDocumentation.lua",
+          "status": "modified",
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -314,6 +314,21 @@ local BattleNet =\n \t\t\t\t{ Name = \"isOnSameRealm\", Type = \"bool\", Nilable = false },\n \t\t\t},\n \t\t},\n+\t\t{\n+\t\t\tName = \"IsSelf\",\n+\t\t\tType = \"Function\",\n+\t\t\tSecretArguments = \"AllowedWhenUntainted\",\n+\n+\t\t\tArguments =\n+\t\t\t{\n+\t\t\t\t{ Name = \"bnetAccountID\", Type = \"number\", Nilable = false },\n+\t\t\t},\n+\n+\t\t\tReturns =\n+\t\t\t{\n+\t\t\t\t{ Name = \"isSelf\", Type = \"bool\", Nilable = false },\n+\t\t\t},\n+\t\t},\n \t\t{\n \t\t\tName = \"SearchFriends\",\n \t\t\tType = \"Function\","
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_CharacterSelectNavBar/CharacterSelectNavBar.lua",
+          "status": "modified",
+          "additions": 62,
+          "deletions": 10,
+          "patch": "@@ -118,13 +118,28 @@ function CharacterSelectNavBarMixin:OnLoad()\n \tend\n end\n \n+local GAME_MODE_AVAILABILITY_EVENTS = {\n+\t\"AVAILABLE_GAME_MODES_UPDATED\",\n+\t\"GAME_MODE_DISPLAY_MODE_TOGGLE_DISABLED\",\n+};\n+\n function CharacterSelectNavBarMixin:OnShow()\n \tCallbackRegistrantMixin.OnShow(self);\n \n \tif self.GameModeButton then\n+\t\tFrameUtil.RegisterFrameForEvents(self, GAME_MODE_AVAILABILITY_EVENTS);\n \t\tself.GameModeButton.TutorialBadge:Hide();\n \tend\n-\tself.tryForceShowModes = not g_newGameModeAvailableAcknowledged and C_GameRules.GetCurrentEventRealmQueues() ~= Enum.EventRealmQueues.None;\n+\t-- Give the drawer one chance to open per visit, even if mode data arrives after OnShow.\n+\tself.tryForceShowModes = true;\n+\tself:UpdateGameModeSelectionTutorial();\n+end\n+\n+function CharacterSelectNavBarMixin:OnHide()\n+\tif self.GameModeButton then\n+\t\tFrameUtil.UnregisterFrameForEvents(self, GAME_MODE_AVAILABILITY_EVENTS);\n+\tend\n+\tCallbackRegistrantMixin.OnHide(self);\n end\n \n function CharacterSelectNavBarMixin:OnEvent(event, ...)\n@@ -134,17 +149,17 @@ function CharacterSelectNavBarMixin:OnEvent(event, ...)\n \t\t\tnot self.GameModeButton.SelectionDrawer:IsMouseOver() then\n \t\t\tself:ToggleGameModeDrawer();\n \t\tend\n+\telseif event == \"AVAILABLE_GAME_MODES_UPDATED\" or event == \"GAME_MODE_DISPLAY_MODE_TOGGLE_DISABLED\" then\n+\t\tself:UpdateGameModeSelectionTutorial();\n \telseif event == \"STORE_FRONT_STATE_UPDATED\" then\n \t\tif self.PlunderstoreButton then\n \t\t\tself.PlunderstoreButton:SetEnabled(C_AccountStore.GetStoreFrontState(Constants.AccountStoreConsts.PlunderstormStoreFrontID) == Enum.AccountStoreState.Available);\n \t\tend\n \telseif event == \"EVENT_REALM_QUEUES_UPDATED\" then\n \t\tlocal eventRealmQueues = ...;\n-\t\tif self.GameModeButton then\n+\t\tif self.GameModeButton and eventRealmQueues == Enum.EventRealmQueues.None then\n \t\t\tself.GameModeButton.TutorialBadge:Hide();\n \t\tend\n-\t\tself.tryForceShowModes = not g_newGameModeAvailableAcknowledged and eventRealmQueues ~= Enum.EventRealmQueues.None;\n-\n \t\tself:Updat"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_CharacterSelectNavBar/CharacterSelectNavBar.xml",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -71,6 +71,7 @@\n \t\t<Scripts>\n \t\t\t<OnLoad method=\"OnLoad\"/>\n \t\t\t<OnShow method=\"OnShow\"/>\n+\t\t\t<OnHide method=\"OnHide\"/>\n \t\t\t<OnEvent method=\"OnEvent\"/>\n \t\t</Scripts>\n \t</Frame>"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_Deprecated/Blizzard_Deprecated.toc",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -8,3 +8,4 @@ Mainline/Deprecated_12_0_5.lua [AllowLoadGameType mainline]\n Mainline/Deprecated_12_0_7.lua [AllowLoadGameType mainline]\n Mainline/Deprecated_12_1_0.lua [AllowLoadGameType mainline]\n Shared/Deprecated_12_1_0.lua\n+Shared/Deprecated_12_1_7.lua"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_Deprecated/Shared/Deprecated_12_1_7.lua",
+          "status": "added",
+          "additions": 8,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,8 @@\n+-- These are functions are deprecated, and will be removed in a future patch.\n+-- Please upgrade to the updated APIs as soon as possible.\n+\n+if not GetCVarBool(\"loadDeprecationFallbacks\") then\n+\treturn;\n+end\n+\n+BNIsSelf = C_BattleNet.IsSelf;"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua",
+          "status": "modified",
+          "additions": 0,
+          "deletions": 4,
+          "patch": "@@ -268,13 +268,9 @@ function EquipmentFlyout_UpdateItems()\n \t\tnavFrame:Show();\n \t\tlocal enablePrev = currentPage > 1;\n \t\tnavFrame.PrevButton:SetEnabled(enablePrev);\n-\t\tnavFrame.PageTurnIndicatorLeft:SetEnabled(enablePrev);\n-\t\tnavFrame.PrevPagePrompt:SetEnabled(enablePrev);\n \n \t\tlocal enableNext = currentPage < maxPage;\n \t\tnavFrame.NextButton:SetEnabled(enableNext);\n-\t\tnavFrame.PageTurnIndicatorRight:SetEnabled(enableNext);\n-\t\tnavFrame.NextPagePrompt:SetEnabled(enableNext);\n \tend\n \n \tfor i, button in ipairs(buttons) do"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_GameModeSelect/GameModeSelect.lua",
+          "status": "modified",
+          "additions": 30,
+          "deletions": 6,
+          "patch": "@@ -201,6 +201,25 @@ end\n -- GAME MODE FRAME MIXIN\n GameModeFrameMixin = {};\n \n+local PLUNDERSTORM_RECORD_ID = 9;\n+local WOWHACK_RECORD_ID = 10;\n+local DEFAULT_OPEN_CONFIG = {\n+\t[PLUNDERSTORM_RECORD_ID] = { acknowledgeable = true, requiresEventRealmQueues = true },\n+\t[WOWHACK_RECORD_ID] = { acknowledgeable = false },\n+};\n+\n+function GameModeFrameMixin:GetDefaultOpenConfig(recordID)\n+\treturn DEFAULT_OPEN_CONFIG[recordID];\n+end\n+\n+function GameModeFrameMixin:IsDefaultOpenAcknowledged(recordID)\n+\tif type(g_newGameModeAvailableAcknowledged) == \"table\" then\n+\t\treturn g_newGameModeAvailableAcknowledged[recordID];\n+\tend\n+\t-- Before acknowledgments were keyed by mode, the saved flag represented Plunderstorm.\n+\treturn recordID == PLUNDERSTORM_RECORD_ID and g_newGameModeAvailableAcknowledged;\n+end\n+\n function GameModeFrameMixin:SetDisabledForMode(gameModeRecordID, disabled)\n \tfor i, button in ipairs(self.buttonGroup:GetButtons()) do\n \t\tif button.gameModeRecordID == gameModeRecordID then\n@@ -234,7 +253,6 @@ function GameModeFrameMixin:OnShow()\n \tCallbackRegistrantMixin.OnShow(self);\t\n \tResizeLayoutMixin.OnShow(self);\n \n-\tself:SelectRadioButtonForGameMode(C_GameRules.GetCurrentGameModeRecordID());\n \tself:TryShowGameModeButtons();\n end\n \n@@ -281,9 +299,7 @@ function GameModeFrameMixin:OnAvailableGameModesUpdated()\n \n \t\tgameModeButton:SetGameMode(gameModeRecordID);\n \n-\t\tif isDisabled then\n-\t\t\tgameModeButton:SetDisabled(true);\n-\t\tend\n+\t\tgameModeButton:SetDisabled(isDisabled);\n \n \t\tif i == 1 then\n \t\t\tgameModeButton:SetPoint(\"TOPLEFT\");\n@@ -306,8 +322,13 @@ function GameModeFrameMixin:OnGameModeSelected(requestedGameModeRecordID)\n \tend\n \n \tif C_GameRules.GetCurrentGameModeRecordID() ~= requestedGameModeRecordID then\n-\t\tif C_GameRules.DoesGameModeHavePromo(requestedGameModeRecordID) then\n-\t\t\tg_newGameModeAvailableAcknowledged = 1;\n+\t\tlocal config = self:GetDefaultOpenConfig(requestedGameModeRecordID);\n+\t\tif config and config.acknowledgeable and not self:IsDefaultOpenAcknowledged(requ"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_SharedXML/AccountUtil.lua",
+          "status": "modified",
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -67,7 +67,7 @@ function BNet_GetNameForDisplayByFriendLevel(accountName, friendLevel, chatFrame\n \t\treturn accountName;\n \tend\n \n-\tlocal isPlayer = bnetIDAccount and BNIsSelf(bnetIDAccount);\n+\tlocal isPlayer = bnetIDAccount and C_BattleNet.IsSelf(bnetIDAccount);\n \tlocal cvar = NameMaskingUtil.GetNameMaskingCVar(friendLevel, isPlayer);\n \tif cvar and ChatFrameUtil.IsMaskingEnabled(cvar, chatFrame) then\n \t\treturn NameMaskingUtil.MaskName(accountName);\n@@ -78,7 +78,7 @@ end\n \n function BNet_GetAccountNameForDisplay(accountName, bnetIDAccount, chatFrame)\n \t-- The player's own account needs no friend level lookup.\n-\tif bnetIDAccount and BNIsSelf(bnetIDAccount) then\n+\tif bnetIDAccount and C_BattleNet.IsSelf(bnetIDAccount) then\n \t\treturn BNet_GetNameForDisplayByFriendLevel(accountName, nil, chatFrame, bnetIDAccount);\n \tend\n \n@@ -99,7 +99,7 @@ function BNet_GetBNetAccountName(accountInfo)\n \n \tlocal name = accountInfo.accountName;\n \tif name == \"\" then\n-\t\tname = BNet_GetTruncatedBattleTag(accountInfo.battleTag, BNIsSelf(accountInfo.bnetAccountID));\n+\t\tname = BNet_GetTruncatedBattleTag(accountInfo.battleTag, C_BattleNet.IsSelf(accountInfo.bnetAccountID));\n \telse\n \t\tname = BNet_GetNameForDisplayByFriendLevel(name, accountInfo.friendLevel, nil, accountInfo.bnetAccountID);\n \tend"
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_Tutorials/Blizzard_Tutorials_RPE.lua",
+          "status": "modified",
+          "additions": 5,
+          "deletions": 9,
+          "patch": "@@ -298,9 +298,8 @@ end\n function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalOnShow(tabID)\n \tif self.step == DragonridingTutorialStep.OpenMountJournal then\n \t\t-- Select Mounts tab\n-\t\tlocal mountsTabID = CollectionsJournal.MountsTab:GetID();\n-\t\tif tabID ~= mountsTabID then\n-\t\t\tCollectionsJournal_SetTab(CollectionsJournal, mountsTabID);\n+\t\tif tabID ~= COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS then\n+\t\t\tCollectionsJournal_SetTab(CollectionsJournal, COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS);\n \t\tend\n \t\t-- Change filter to only Collected and Flying, and reset to all sources.\n \t\t-- DefaultFilters will do most of the work, turn off what's unwanted afterwards.\n@@ -327,12 +326,9 @@ function Class_Dragonriding_RPE_Watcher:OnMountJournalOnHide()\n \tself:HidePointerTutorials();\n end\n \n-function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalTabSet(journal, tabID)\n-\tif self.step == DragonridingTutorialStep.DragMount then\n-\t\tlocal mountsTabID = CollectionsJournal.MountsTab:GetID();\n-\t\tif tabID == mountsTabID and self.step == DragonridingTutorialStep.DragMount then\n-\t\t\tself:ShowDragMountTutorial();\n-\t\tend\n+function Class_Dragonriding_RPE_Watcher:OnCollectionsJournalTabSet(_tabContainer, tabID)\n+\tif self.step == DragonridingTutorialStep.DragMount and tabID == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS then\n+\t\tself:ShowDragMountTutorial();\n \tend\n end\n "
+        },
+        {
+          "filename": "Interface/AddOns/Blizzard_UIPanels_Game/Shared/ItemRefHandlersShared.lua",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -9,7 +9,7 @@ local function HandleBNPlayerLink(link, text, linkData, contextData)\n \t\tif ( IsModifiedClick(\"CHATLINK\") ) then\n \t\t\t-- Disable SHIFT-CLICK for battlenet friends, so we don't put an encoded bnetIDAccount in chat\n \t\telseif ( contextData.button == \"RightButton\" ) then\n-\t\t\tif ( isCommunityLink or not BNIsSelf(bnetIDAccount) ) then\n+\t\t\tif ( isCommunityLink or not C_BattleNet.IsSelf(bnetIDAccount) ) then\n \t\t\t\tFriendsFrame_ShowBNDropdown(name, 1, nil, chatType, contextData.frame, nil, bnetIDAccount, communityClubID, communityStreamID, communityEpoch, communityPosition);\n \t\t\tend\n \t\telse"
+        },
+        {
+          "filename": "Interface/ui-code-list.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -1547,6 +1547,7 @@ Interface\\AddOns\\Blizzard_Deprecated\\Mainline\\Deprecated_12_0_5.lua\n Interface\\AddOns\\Blizzard_Deprecated\\Mainline\\Deprecated_12_0_7.lua\n Interface\\AddOns\\Blizzard_Deprecated\\Mainline\\Deprecated_12_1_0.lua\n Interface\\AddOns\\Blizzard_Deprecated\\Shared\\Deprecated_12_1_0.lua\n+Interface\\AddOns\\Blizzard_Deprecated\\Shared\\Deprecated_12_1_7.lua\n Interface\\AddOns\\Blizzard_Deprecated_ArenaUI\\Blizzard_Deprecated_ArenaUI.toc\n Interface\\AddOns\\Blizzard_Deprecated_ArenaUI\\Deprecated_ArenaUI.lua\n Interface\\AddOns\\Blizzard_Deprecated_ArenaUI\\Deprecated_ArenaUI.xml"
+        },
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71423\n+12.1.7.71535"
+        }
+      ]
+    },
     {
       "sha": "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32",
       "date": "2026-12-12T01:01:14Z",
@@ -12927,23 +13021,6 @@
           "additions": 1,
           "deletions": 1,
           "patch": "@@ -553,7 +553,7 @@ do\n     \"LibDataBroker-1.1\",\n     \"LibCompress\",\n     \"SpellRange-1.0\",\n-    \"LibCustomGlow-1.0\",\n+    \"LibCustomGlow-1.0-m33kauras\",\n     \"LibDBIcon-1.0\",\n     \"LibGetFrame-1.0\",\n     \"LibSerialize\","
-        }
-      ]
-    },
-    {
-      "sha": "a7a4c07de15e70f98273087016590ca1c9cae251",
-      "date": "2026-05-13T21:33:06Z",
-      "message": "maybe fix an error from animations?",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/a7a4c07de15e70f98273087016590ca1c9cae251",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/Animations.lua",
-          "status": "modified",
-          "additions": 3,
-          "deletions": 0,
-          "patch": "@@ -230,6 +230,9 @@ function Private.Animate(namespace, uid, type, anim, region, inverse, onFinished\n       end\n       anim.alpha = anim.alpha or 0;\n       startAlpha = region:GetAlpha();\n+      if issecretvalue(startAlpha) then\n+        startAlpha = 1\n+      end\n       anim.scalex = anim.scalex or 1;\n       anim.scaley = anim.scaley or 1;\n       startWidth, startHeight = region:GetWidth(), region:GetHeight();"
         }
       ]
     }
