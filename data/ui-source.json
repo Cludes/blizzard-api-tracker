@@ -1,6 +1,6 @@
 {
   "wow-ui-source": {
-    "sha": "f5e304d258bb6a007385cfef58bee922beb4cd3c",
+    "sha": "1b7e7107d1f403ecbffa334516e711861f8eb15e",
     "label": "WoW UI Source (live)",
     "url": "https://github.com/Gethe/wow-ui-source/tree/live"
   },
@@ -9,8 +9,25 @@
     "label": "M33kAuras (midnight)",
     "url": "https://github.com/m33shoq/M33kAuras/tree/midnight"
   },
-  "lastChecked": "2026-12-18T21:47:51.256Z",
+  "lastChecked": "2026-12-19T04:47:02.246Z",
   "changes": [
+    {
+      "sha": "1b7e7107d1f403ecbffa334516e711861f8eb15e",
+      "date": "2026-12-18T23:01:28Z",
+      "message": "12.1.7 (71586)",
+      "url": "https://github.com/Gethe/wow-ui-source/commit/1b7e7107d1f403ecbffa334516e711861f8eb15e",
+      "repo": "wow-ui-source",
+      "repoLabel": "WoW UI Source (live)",
+      "files": [
+        {
+          "filename": "version.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-12.1.7.71535\n+12.1.7.71586"
+        }
+      ]
+    },
     {
       "sha": "f5e304d258bb6a007385cfef58bee922beb4cd3c",
       "date": "2026-12-18T01:01:11Z",
@@ -13004,23 +13021,6 @@
           "additions": 4,
           "deletions": 0,
           "patch": "@@ -31,6 +31,10 @@ function spellCache.Build()\n     return\n   end\n \n+  if IsTestBuild() then -- disable for 12.0.7\n+    return\n+  end\n+\n   local holes\n   if M33kAuras.IsClassicEra() then\n     holes = {}"
-        }
-      ]
-    },
-    {
-      "sha": "238d026145c146651ff1f1d12aea0d92db692955",
-      "date": "2026-05-14T09:17:14Z",
-      "message": "fix lib check",
-      "url": "https://github.com/m33shoq/M33kAuras/commit/238d026145c146651ff1f1d12aea0d92db692955",
-      "repo": "m33kauras-midnight",
-      "repoLabel": "M33kAuras (midnight)",
-      "files": [
-        {
-          "filename": "M33kAuras/Init.lua",
-          "status": "modified",
-          "additions": 1,
-          "deletions": 1,
-          "patch": "@@ -553,7 +553,7 @@ do\n     \"LibDataBroker-1.1\",\n     \"LibCompress\",\n     \"SpellRange-1.0\",\n-    \"LibCustomGlow-1.0\",\n+    \"LibCustomGlow-1.0-m33kauras\",\n     \"LibDBIcon-1.0\",\n     \"LibGetFrame-1.0\",\n     \"LibSerialize\","
         }
       ]
     }
