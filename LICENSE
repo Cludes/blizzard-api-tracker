@@ -1,0 +1,94 @@
+Cludes Proprietary Licence: blizzard-api-tracker
+Version 1.0, 30 December 2026
+
+Copyright (c) 2026 Cludes. All rights reserved.
+
+1. OWNERSHIP
+
+1.1 blizzard-api-tracker (the "Software") is the property of Cludes (the "Owner"). The
+    Software means the files in this repository and in any release or hosted version of
+    it, including source code, data, artwork, text, design and documentation, other than
+    third-party material (section 1.3).
+
+1.2 The Software is protected by the Copyright Act 1968 (Cth) of Australia and by the
+    copyright laws of other countries under the Berne Convention. Copyright does not
+    depend on registration or on this notice.
+
+1.3 Some material here, or loaded or fetched by the Software, may belong to others,
+    including game data, interface source and hotfix text belonging to Blizzard
+    Entertainment, and data from the sources it is fetched from. That material remains
+    the property of its owners under their own terms, which take precedence for it.
+    Nothing in this Licence limits rights those terms give you. This Licence covers
+    everything else.
+
+1.4 Earlier versions of the Software that were published without a licence file were not
+    released under any open source licence. All rights in them are likewise reserved.
+
+2. WHAT YOU MAY DO
+
+2.1 While you comply with this Licence, the Owner grants you a personal, non-exclusive,
+    non-transferable, revocable licence to:
+
+    (a) read the source code;
+    (b) use any version the Owner officially hosts or releases, for its intended purpose;
+        and
+    (c) run a copy on your own device for personal, non-commercial use, and change that
+        copy, provided you do not share or publish it or any part of it.
+
+2.2 You may view and fork this repository on GitHub to the extent GitHub's Terms of
+    Service allow. Such a fork must keep this file and every copyright notice and
+    credit, and gives no right to host, deploy or distribute the Software anywhere else,
+    including on GitHub Pages.
+
+2.3 Setup, build or deployment instructions in the documentation are not permission to
+    publish or host a copy.
+
+2.4 No other right is granted. All other rights are reserved by the Owner, except for
+    uses the law allows without permission, such as fair dealing.
+
+3. WHAT YOU MAY NOT DO
+
+    Without the Owner's prior written permission, you must not:
+
+    (a) copy, publish, upload, mirror, host, deploy, share or distribute the Software or
+        any part of it;
+    (b) publish or distribute anything based on or derived from the Software, including
+        modified, renamed, rebranded or translated versions;
+    (c) use any part of the Software in another project, product, site or service;
+    (d) remove, alter or hide any copyright notice, licence file, README credit or other
+        attribution;
+    (e) sell, rent, sublicense or otherwise commercially exploit the Software;
+    (f) claim the Software, or any part of it, as your own work; or
+    (g) use the name "Cludes" or the Software's name or logo in a way that suggests the
+        Owner's association or endorsement.
+
+4. TERMINATION
+
+4.1 This Licence ends automatically if you break any of its terms. You must then stop
+    using the Software and delete every copy you control, including forks and
+    deployments. Sections 1, 3, 5, 6 and 7 survive.
+
+5. ENFORCEMENT
+
+5.1 The Owner may enforce this Licence by any lawful means, including takedown notices
+    under the United States Digital Millennium Copyright Act and similar laws, notices
+    to hosting providers, and legal proceedings.
+
+6. NO WARRANTY AND LIMITATION OF LIABILITY
+
+6.1 The Software is provided "as is", without warranty of any kind. To the fullest
+    extent the law allows, the Owner is not liable for any loss or damage arising from
+    it or its use.
+
+6.2 Nothing in this Licence excludes any right or remedy under the Australian Consumer
+    Law or any other law that cannot be excluded.
+
+7. GENERAL
+
+7.1 This Licence is governed by the laws of Victoria, Australia, and you submit to the
+    non-exclusive jurisdiction of its courts.
+
+7.2 If any part of this Licence is unenforceable, the rest remains in force. A delay in
+    enforcing a term is not a waiver of it.
+
+To ask for permission, open an issue at https://github.com/Cludes/blizzard-api-tracker
